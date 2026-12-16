@@ -8,7 +8,7 @@ export const routes: Routes = [
     component: NoTaskComponent,
   },
   {
-    path: 'task',
+    path: 'tasks',
     component: TaskComponent,
   }
 ]
