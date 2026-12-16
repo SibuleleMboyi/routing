@@ -1,5 +1,6 @@
-import {Component, computed, inject, input} from '@angular/core';
+import {Component, computed, DestroyRef, inject, input, OnInit} from '@angular/core';
 import {UsersService} from "../users.service";
+import {ActivatedRoute} from "@angular/router";
 
 @Component({
   selector: 'app-user-tasks',
@@ -7,10 +8,25 @@ import {UsersService} from "../users.service";
   templateUrl: './user-tasks.component.html',
   styleUrl: './user-tasks.component.css',
 })
-export class UserTasksComponent {
+export class UserTasksComponent implements OnInit{
+  public userName = '';
   public userId = input<string>()
   private userService =inject(UsersService);
+  private activatedRoute = inject(ActivatedRoute);
+  private destroyRef = inject(DestroyRef);
 
-  userName = computed(() =>
-    this.userService.users.find(u => u.id === this.userId())?.name)
+  // userName = computed(() =>
+  //   this.userService.users.find(u => u.id === this.userId())?.name)
+
+  ngOnInit() {
+    console.log(this.activatedRoute)
+    const $subscription = this.activatedRoute.paramMap.subscribe({
+      next: paraMap => {
+        this.userName = this.userService.users.find(u =>
+          u.id === paraMap.get('userId'))?.name || '';
+      }
+    })
+
+    this.destroyRef.onDestroy(() => $subscription.unsubscribe())
+  }
 }
